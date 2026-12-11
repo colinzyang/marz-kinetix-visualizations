@@ -1,6 +1,6 @@
-# KINETIX visualizations
+# Membrane-Associate Reaction Zone (MARZ)
 
-Source code for the KINETIX slide animations and turnover plots.
+Source code for the KINETIX visualizations of membrane transport, enzymatic turnover, and TIRF readout.
 
 | Directory | Contents |
 | --- | --- |
