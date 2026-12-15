@@ -19,7 +19,7 @@ The earlier three-panel figure with synchronized plots remains available as `kin
 With Python 3.9+ and either Arial or DejaVu Sans installed, run the following from this directory.
 
 ```sh
-python3 -m pip install numpy pillow imageio-ffmpeg
+python3 -m pip install -r requirements.txt
 python3 kinetix_motion.py --transparent --seed 2027
 python3 kinetix_motion.py --group --seed 2027
 python3 kinetix_motion.py --models --seed 2027
@@ -39,9 +39,13 @@ All lengths, time and rates use arbitrary model units. Each free Cartesian coord
 
 ## Scientific sources
 
-- The uploaded reference figure and Bai, Lin & Lin (2025) inform the membrane geometry, local depletion and calibrated fluorescence readout. Their TEV supported-bilayer work examined replenishment via hopping. [Paper](https://doi.org/10.1021/acs.jpclett.5c00988)
-- Nakane et al. (2013) report native SprB movement consistent with a closed helical loop. Vincent et al. (2022) provide evidence for the PMF-dependent GldLM motor. [SprB tracks](https://pmc.ncbi.nlm.nih.gov/articles/PMC3704026/) · [PMF-dependent motor](https://doi.org/10.1371/journal.pbio.3001443)
+- Bai, Ru-Hsuan; Lin, Chun-Chen; Lin, Chun-Wei. Enzymatic Reactions Dictated by the 2D Membrane Environment. *J. Phys. Chem. Lett.* **2025**, *16*, 6745–6756. [doi:10.1021/acs.jpclett.5c00988](https://doi.org/10.1021/acs.jpclett.5c00988) — the uploaded reference figure and this TEV supported-bilayer study on membrane enrichment and local substrate depletion inform the membrane geometry, local depletion, and calibrated fluorescence readout.
+- Nakane, Daisuke; Sato, Keiko; Wada, Hirofumi; McBride, Mark J.; Nakayama, Koji. Helical flow of surface protein required for bacterial gliding motility. *Proc. Natl. Acad. Sci. USA* **2013**, *110* (27), 11145–11150. [doi:10.1073/pnas.1219753110](https://doi.org/10.1073/pnas.1219753110) — native SprB movement consistent with a closed helical loop.
+- Vincent, Maxence S.; Comas Hervada, Caterina; Sebban-Kreuzer, Corinne; Le Guenno, Hugo; Chabalier, Maïalène; Kosta, Artemis; Guerlesquin, Françoise; Mignot, Tâm; McBride, Mark J.; Cascales, Eric; Doan, Thierry. Dynamic proton-dependent motors power type IX secretion and gliding motility in *Flavobacterium*. *PLOS Biol.* **2022**, *20* (3), e3001443. [doi:10.1371/journal.pbio.3001443](https://doi.org/10.1371/journal.pbio.3001443) — evidence for the PMF-dependent GldLM motor.
+- Liu, H.; Aouizerate, Y.; Liu, X.; Zhang, Z.; Hervada, C. C.; Zhu, Y.; Vincent, M. S.; Cascales, E.; Hu, B.; Doan, T. Structure and dynamics of the cellular belt driving bacterial gliding motility. *Sci. Adv.* **2026**, *12* (47), eaef5514. [doi:10.1126/sciadv.aef5514](https://doi.org/10.1126/sciadv.aef5514) — the GldJKN helical belt whose closed-track geometry motivates the model in C.
 - The K-03 DRIVE section of the project proposal motivates the modeled cargo-delivery hypothesis.
+
+Bibliographic details were verified against Crossref and Europe PMC on 2026-12-16. The seed-2027 event counts quoted above are asserted by `tests/test_kinetix_motion.py`; run `MPLBACKEND=Agg python3 tests/run_checks.py` from the repository root to re-check them.
 
 ## C readout vignette
 

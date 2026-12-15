@@ -25,7 +25,8 @@ def line(ax, xyz, color, **style):
 
 
 def cell(ax):
-    # Approximate proportions from the schematic silhouette in Liu et al. Fig. 3A.
+    # Approximate proportions from the cell schematic of Liu et al. (2026),
+    # Sci. Adv. 12, eaef5514, Fig. 3A (the GldJKN belt study).
     half_length, cap_center = 9.5, 8.5
     angle = np.linspace(0, 2 * np.pi, 180)
     x = np.linspace(-half_length, half_length, 360)
@@ -122,8 +123,8 @@ def main():
     overview = fig.add_axes([.14, .53, .72, .24])
     helix_site = cell(overview)
     overview.set(xlim=(-10, 10), ylim=(-1.3, 1.3), aspect="equal")
-    fig.text(.5, .763, "Cell overview ~9.5:1 by schematic (Fig. 3A)   ·   "
-             "Filament model pitch 436 nm (Fig. 1D; separate scale)",
+    fig.text(.5, .763, "Cell overview ~9.5:1 after Liu et al. 2026, Fig. 3A   ·   "
+             "Filament model pitch 436 nm (cf. Fig. 1D; separate scale)",
              ha="center", color=MUTED, fontsize=9)
     overview.axis("off")
     topics = [
