@@ -5,6 +5,7 @@ import argparse
 from contextlib import contextmanager
 from functools import lru_cache, partial
 from pathlib import Path
+from types import SimpleNamespace
 import shutil
 import subprocess
 import tempfile
@@ -1105,7 +1106,13 @@ def draw_track_cargo(draw, positions):
         dot(draw, pixels[i], 6.3 if facing[i] else 5.1, GREEN if facing[i] else "#488a72")
 
 
-def matched_group_panels(model, seed, model_only=False):
+def matched_panels_data(model, seed, model_only=False):
+    """Simulate the matched A/B/C comparison panels without drawing.
+
+    The returned namespace carries every trajectory and event series that
+    the panel renderer needs, so the event counts quoted in README.md can
+    be re-checked without fonts, FFmpeg, or image output.
+    """
     track, tracers = model[2:4]
     curved = shared_enzyme_sites(track, model[1][1][0])
     focal = curved[0]
@@ -1162,6 +1169,27 @@ def matched_group_panels(model, seed, model_only=False):
     region = depletion_perimeter(focal)
     planar_perimeter = plane_projection(unwrap_membrane(region, patch_center))
     cell_perimeter = alpha_projection(region)
+    return SimpleNamespace(
+        track=track, steps=steps, bulk=bulk, flat=flat, curved=curved,
+        separated=separated, planar=planar, planar_tracer=planar_tracer,
+        cargo=cargo, directed=directed, bulk_death=bulk_death,
+        planar_death=planar_death, visits=visits, counts=counts, present=present,
+        planar_perimeter=planar_perimeter, cell_perimeter=cell_perimeter,
+        catalysis=catalysis if model_only else None,
+        flashes=None if model_only else flashes,
+    )
+
+
+def matched_group_panels(model, seed, model_only=False):
+    data = matched_panels_data(model, seed, model_only)
+    track = data.track
+    steps, bulk, flat, curved = data.steps, data.bulk, data.flat, data.curved
+    separated, planar, planar_tracer = data.separated, data.planar, data.planar_tracer
+    cargo, directed = data.cargo, data.directed
+    bulk_death, planar_death = data.bulk_death, data.planar_death
+    catalysis, flashes = data.catalysis, data.flashes
+    visits, counts, present = data.visits, data.counts, data.present
+    planar_perimeter, cell_perimeter = data.planar_perimeter, data.cell_perimeter
 
     bases = [Image.new("RGBA", ALPHA_SIZE) for _ in range(3)]
     draw_bulk(ScaledDrawing(bases[0]), alpha_projection, MATCHED_BULK_BOUNDS, emphasize=model_only)

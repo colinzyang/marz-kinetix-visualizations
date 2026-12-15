@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
-"""Digitize Bai et al. Fig. 2 and plot conditional KINETIX scenarios."""
+"""Digitize Bai et al. Fig. 2 and plot conditional KINETIX scenarios.
+
+Reference: Bai, Lin & Lin, "Enzymatic Reactions Dictated by the 2D Membrane
+Environment", J. Phys. Chem. Lett. 16 (2025) 6745-6756,
+doi:10.1021/acs.jpclett.5c00988. Run with --verify to check the committed
+CSVs; add --pdf to re-digitize Figure 2A and compare against them.
+"""
 
 import argparse
 import csv
 from io import BytesIO
 from pathlib import Path
 
-import fitz
 import matplotlib.pyplot as plt
 from matplotlib.ticker import FormatStrFormatter
 import numpy as np
@@ -16,6 +21,7 @@ FIGURE_PAGE = 3  # Zero-based page in the 12-page journal PDF.
 
 
 def figure_pixels(pdf):
+    import fitz  # Imported lazily: the CSV checks below need no PyMuPDF.
     with fitz.open(pdf) as document:
         images = document[FIGURE_PAGE].get_images()
         embedded = document.extract_image(max(images, key=lambda x: x[2] * x[3])[0])
@@ -63,6 +69,149 @@ def write_csv(path, header, rows):
 
 def productive_delivery(reference):
     return .85 * (.70 * reference + .30)
+
+
+def weak_engagement(reference):
+    return .20 * (.90 * reference + .10)
+
+
+def read_rows(path):
+    with path.open(encoding="utf-8", newline="") as stream:
+        reader = csv.reader(stream)
+        return next(reader, []), list(reader)
+
+
+def numeric_array(rows, label, problems):
+    try:
+        return np.array([[float(value) for value in row] for row in rows], dtype=float)
+    except (TypeError, ValueError):
+        problems.append(f"{label}: non-numeric or ragged row")
+        return None
+
+
+def check_reference_csvs(directory):
+    """Validate the committed digitized CSVs without the source PDF.
+
+    Checks the schemas, interval continuity, value ranges, the internal
+    consistency of the derived rates and conditional scenarios, and exact
+    agreement with the deterministic Fig. 2C calibration. Returns a list of
+    human-readable problems; an empty list means every check passed.
+    """
+    problems = []
+
+    def require(condition, message):
+        if not condition:
+            problems.append(message)
+
+    paths = {name: directory / name for name in (
+        "bai_fig2A_passive_2d_digitized.csv",
+        "bai_fig2C_bulk_3d_digitized.csv",
+        "c_conditional_scenarios.csv",
+    )}
+    for path in paths.values():
+        require(path.exists(), f"Missing {path.name}")
+
+    membrane = None
+    if paths["bai_fig2A_passive_2d_digitized.csv"].exists():
+        name = "bai_fig2A_passive_2d_digitized.csv"
+        header, rows = read_rows(paths[name])
+        require(header == ["interval_start_s", "interval_end_s", "approx_substrates_per_enzyme_s"],
+                f"{name}: unexpected header {header}")
+        membrane = numeric_array(rows, name, problems)
+        if membrane is not None:
+            require(membrane.shape == (114, 3),
+                    f"{name}: expected 114 five-second rows, found {membrane.shape[0]}")
+            if membrane.shape == (114, 3):
+                starts, ends, rates = membrane.T
+                require(np.array_equal(starts, np.arange(0, 570, 5.0)),
+                        f"{name}: interval starts are not 0, 5, ..., 565 s")
+                require(bool(np.allclose(ends - starts, 5.0)),
+                        f"{name}: intervals are not 5 s wide")
+                require(bool(np.all((rates > 0) & (rates <= .7))),
+                        f"{name}: rates fall outside the digitized axis range (0, 0.7]")
+
+    if paths["bai_fig2C_bulk_3d_digitized.csv"].exists():
+        name = "bai_fig2C_bulk_3d_digitized.csv"
+        header, rows = read_rows(paths[name])
+        require(header == ["interval_start_s", "interval_end_s", "approx_fraction_cleaved_at_end",
+                           "approx_substrates_per_enzyme_s"],
+                f"{name}: unexpected header {header}")
+        bulk = numeric_array(rows, name, problems)
+        if bulk is not None:
+            require(bulk.shape == (8, 4),
+                    f"{name}: expected 8 gel intervals, found {bulk.shape[0]}")
+            if bulk.shape == (8, 4):
+                starts, ends, fractions, rates = bulk.T
+                require(bool(np.array_equal(starts, [0, 120, 240, 480, 960, 1920, 3600, 5400])),
+                        f"{name}: interval starts do not match the Fig. 2C gel schedule")
+                require(bool(np.array_equal(ends, [120, 240, 480, 960, 1920, 3600, 5400, 7200])),
+                        f"{name}: interval ends do not match the Fig. 2C gel schedule")
+                require(bool(np.all((fractions >= 0) & (fractions <= 1))
+                             and np.all(np.diff(fractions) >= 0)),
+                        f"{name}: cleaved fractions must stay in [0, 1] and not decrease")
+                require(fractions[-1] == 1.0, f"{name}: terminal fraction is not the printed plateau")
+                prior = np.r_[0.0, fractions[:-1]]
+                require(bool(np.allclose(rates, 50 * (fractions - prior) / (ends - starts),
+                                         atol=1.5e-4)),
+                        f"{name}: rate column disagrees with 50·Δfraction/Δt")
+                # The Fig. 2C series is deterministic, so the CSV must track it exactly.
+                _, exact_fractions, exact_rates = bulk_rates()
+                require(bool(np.allclose(fractions, exact_fractions[1:], atol=1e-4)),
+                        f"{name}: fractions disagree with the current bulk_rates() calibration")
+                require(bool(np.allclose(rates, exact_rates, atol=1e-5)),
+                        f"{name}: rates disagree with the current bulk_rates() calibration")
+
+    if paths["c_conditional_scenarios.csv"].exists():
+        name = "c_conditional_scenarios.csv"
+        header, rows = read_rows(paths[name])
+        require(header == ["interval_start_s_on_B_reference_clock", "interval_end_s_on_B_reference_clock",
+                           "B_relative_reactivity", "C_scenario_productive_delivery",
+                           "C_scenario_weak_engagement"],
+                f"{name}: unexpected header {header}")
+        scenarios = numeric_array(rows, name, problems)
+        if scenarios is not None and membrane is not None and membrane.shape == (114, 3):
+            require(scenarios.shape == (24, 5),
+                    f"{name}: expected 24 five-second rows, found {scenarios.shape[0]}")
+            if scenarios.shape == (24, 5):
+                starts, ends, observed, productive, weak = scenarios.T
+                require(bool(np.array_equal(starts, np.arange(0, 120, 5.0))),
+                        f"{name}: reference-clock starts are not 0, 5, ..., 115 s")
+                require(bool(np.allclose(ends - starts, 5.0)),
+                        f"{name}: intervals are not 5 s wide")
+                reference = membrane[:24, 2] / membrane[0, 2]
+                require(bool(np.allclose(observed, reference, atol=5e-4)),
+                        f"{name}: B column does not track the committed Fig. 2A digitization")
+                require(bool(np.allclose(productive, productive_delivery(observed), atol=1e-3)),
+                        f"{name}: productive-delivery column violates its stated equation")
+                require(bool(np.allclose(weak, weak_engagement(observed), atol=1e-3)),
+                        f"{name}: weak-engagement column violates its stated equation")
+    return problems
+
+
+def check_regeneration(pdf, directory):
+    """Re-digitize Figure 2A from the journal PDF and compare with the CSV.
+
+    The committed values are rounded to 4 decimals, so an unchanged
+    digitization reproduces them to well within 1e-4.
+    """
+    problems = []
+    name = "bai_fig2A_passive_2d_digitized.csv"
+    path = directory / name
+    if not path.exists():
+        return [f"Missing {name}"]
+    _, rows = read_rows(path)
+    recorded = numeric_array(rows, name, problems)
+    if recorded is None or recorded.shape != (114, 3):
+        problems.append(f"{name}: cannot compare the re-digitization "
+                        f"(shape {None if recorded is None else recorded.shape})")
+        return problems
+    _, membrane = membrane_rates(figure_pixels(pdf))
+    deviation = float(np.max(np.abs(recorded[:, 2] - membrane)))
+    print(f"Fig. 2A re-digitization: max |recorded - re-digitized| = {deviation:.5f} "
+          "substrates per enzyme per s")
+    if deviation > 1e-4:
+        problems.append(f"{name}: re-digitization deviates by {deviation:.5f}")
+    return problems
 
 
 def generate_individual(pdf, output, panel=None):
@@ -130,7 +279,7 @@ def generate(pdf, output):
     time = b_time[early]
     observed = b[early] / b[0]
     favorable = productive_delivery(observed)
-    weak = .20 * (.90 * observed + .10)
+    weak = weak_engagement(observed)
     write_csv(output / "c_conditional_scenarios.csv",
               ("interval_start_s_on_B_reference_clock", "interval_end_s_on_B_reference_clock",
                "B_relative_reactivity", "C_scenario_productive_delivery", "C_scenario_weak_engagement"),
@@ -193,10 +342,23 @@ if __name__ == "__main__":
     parser.add_argument("--out", type=Path, default=root)
     parser.add_argument("--individual", action="store_true", help="Export separate transparent plots.")
     parser.add_argument("--panel", choices=("A", "B", "C"), help="Select one individual plot.")
+    parser.add_argument("--verify", action="store_true",
+                        help="Check the committed CSVs; with --pdf, re-digitize Fig. 2A and compare.")
     args = parser.parse_args()
     if args.panel and not args.individual:
         parser.error("--panel requires --individual")
-    if args.individual:
+    if args.verify:
+        problems = check_reference_csvs(args.out)
+        if args.pdf and args.pdf.exists():
+            problems += check_regeneration(args.pdf, args.out)
+        else:
+            print(f"PDF not found at {args.pdf}; skipped the Fig. 2A re-digitization comparison.")
+        for problem in problems:
+            print(f"PROBLEM: {problem}")
+        if problems:
+            raise SystemExit(f"{len(problems)} problem(s) found in {args.out}.")
+        print(f"All reference-data checks passed for {args.out}.")
+    elif args.individual:
         generate_individual(args.pdf, args.out, args.panel)
     else:
         generate(args.pdf, args.out)
