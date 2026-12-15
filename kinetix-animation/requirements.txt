@@ -1,0 +1,4 @@
+# Validated with Python 3.9.6.
+numpy==2.0.2
+Pillow==11.3.0
+imageio-ffmpeg==0.5.1

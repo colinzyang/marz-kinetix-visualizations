@@ -1,0 +1,5 @@
+# Validated with Python 3.9.6.
+numpy==2.0.2
+matplotlib==3.9.4
+Pillow==11.3.0
+PyMuPDF==1.24.10

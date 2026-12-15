@@ -1,0 +1,40 @@
+cff-version: 1.2.0
+message: >-
+  If you use this software, or the reference data digitized from
+  Bai, Lin & Lin (2025), please cite this repository and the original
+  publication listed under references.
+authors:
+  - family-names: Yang
+    given-names: Zhicheng
+title: MARZ KINETIX visualizations
+type: software
+license: MIT
+repository-code: "https://github.com/colinzyang/marz-kinetix-visualizations"
+abstract: >-
+  Visualizations and digitized reference data for the KINETIX comparison of
+  3D bulk diffusion, passive 2D membrane diffusion, and directed surface
+  transport for membrane-associated enzymes. Includes Brownian-motion
+  validation figures, mechanism animations, and figure digitization of
+  Bai, Lin & Lin (2025).
+keywords:
+  - Brownian motion
+  - membrane transport
+  - gliding motility
+  - Flavobacterium johnsoniae
+  - scientific visualization
+version: 0.1.0
+references:
+  - type: article
+    title: "Enzymatic Reactions Dictated by the 2D Membrane Environment"
+    authors:
+      - family-names: Bai
+        given-names: Ru-Hsuan
+      - family-names: Lin
+        given-names: Chun-Chen
+      - family-names: Lin
+        given-names: Chun-Wei
+    journal: Journal of Physical Chemistry Letters
+    volume: 16
+    pages: 6745-6756
+    year: 2025
+    doi: 10.1021/acs.jpclett.5c00988
