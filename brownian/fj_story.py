@@ -1,4 +1,5 @@
 """Draw a schematic of three transport modes in one F. johnsoniae cell."""
+import argparse
 from pathlib import Path
 
 import matplotlib
@@ -113,8 +114,12 @@ def main():
     plt.rcParams.update({"font.family": "DejaVu Sans", "text.color": INK,
                          "axes.labelcolor": MUTED, "xtick.color": MUTED,
                          "ytick.color": MUTED, "svg.fonttype": "none"})
-    output = Path(__file__).parent / "fj-first-contact"
-    output.mkdir(exist_ok=True)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, default=Path(__file__).parent / "fj-first-contact",
+                        help="Output directory for the figure, GIF, and CSVs.")
+    args = parser.parse_args()
+    output = args.out
+    output.mkdir(parents=True, exist_ok=True)
     demo, time, curves = compare(output)
     fig = plt.figure(figsize=(13.5, 8), facecolor=BG)
     fig.text(.06, .94, "KINETIX  /  TRANSPORT GEOMETRY", color=TEAL, weight="bold")

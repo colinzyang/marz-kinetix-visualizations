@@ -9,3 +9,6 @@ sources/
 *.gif
 *.mov
 *.mp4
+# Committed README gallery assets (regenerate with docs/make_gallery.py).
+!docs/*.png
+!docs/*.gif

@@ -52,6 +52,6 @@ MPLCONFIGDIR=/tmp/kinetix-mpl python3 simulate.py
 
 ## FJ 三联图与首次接触
 
-运行 `python3 brownian/fj_story.py`，输出至 `brownian/fj-first-contact/`。FJ 提案引用的 GldJKN 结构研究提供螺旋轨道的示意依据：Liu, H.; Aouizerate, Y.; Liu, X.; Zhang, Z.; Hervada, C. C.; Zhu, Y.; Vincent, M. S.; Cascales, E.; Hu, B.; Doan, T. *Structure and dynamics of the cellular belt driving bacterial gliding motility.* **Sci. Adv.** **2026**, *12* (47), eaef5514，[doi:10.1126/sciadv.aef5514](https://doi.org/10.1126/sciadv.aef5514)（书目信息于 2026-12-16 经 Crossref 与 Europe PMC 核实）。细胞总览的长宽比与丝状模型分别取自该文图 3A 的示意剪影与图 1D（两者均为示意来源，不是数值来源）。图中无文献实测数值输入。膜片几何、轨道与目标对齐、轨道螺距 436 nm、起点到目标中心 2.20 µm、接触半径 0.18 µm、扩散系数 0.20 µm²/s、轨道速度 0.80 µm/s、时间上限 4 s 和步长 0.01 s 都是示例设置。
+运行 `python3 brownian/fj_story.py`，输出至 `brownian/fj-first-contact/`（可用 `--out` 指定其他输出目录）。FJ 提案引用的 GldJKN 结构研究提供螺旋轨道的示意依据：Liu, H.; Aouizerate, Y.; Liu, X.; Zhang, Z.; Hervada, C. C.; Zhu, Y.; Vincent, M. S.; Cascales, E.; Hu, B.; Doan, T. *Structure and dynamics of the cellular belt driving bacterial gliding motility.* **Sci. Adv.** **2026**, *12* (47), eaef5514，[doi:10.1126/sciadv.aef5514](https://doi.org/10.1126/sciadv.aef5514)（书目信息于 2026-12-16 经 Crossref 与 Europe PMC 核实）。细胞总览的长宽比与丝状模型分别取自该文图 3A 的示意剪影与图 1D（两者均为示意来源，不是数值来源）。图中无文献实测数值输入。膜片几何、轨道与目标对齐、轨道螺距 436 nm、起点到目标中心 2.20 µm、接触半径 0.18 µm、扩散系数 0.20 µm²/s、轨道速度 0.80 µm/s、时间上限 4 s 和步长 0.01 s 都是示例设置。
 
 比较在局部展开的无界膜面上进行。纯 2D 组沿两个坐标扩散；定向组在展开后呈直线的轨道上，以相同的纵向布朗增量叠加定向漂移，并限制横向运动。对照展示的是轨道限域与漂移的合并影响。两组各 20,000 条轨迹，共用随机种子及纵向随机增量。粒子单步的线段首次进入目标圆时记为接触，步内布朗曲率未分辨。4 s 内未接触的轨迹保留在累计比例的分母中。动画选择一对两组都发生接触的轨迹以展示两个标记，百分比来自全体轨迹。左侧体相为定性示意。

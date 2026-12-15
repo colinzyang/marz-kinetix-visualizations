@@ -9,6 +9,52 @@ Source code and digitized reference data for the KINETIX visualizations of membr
 | [brownian](brownian) | Brownian motion and first-contact visualizations |
 | [tests](tests) | Scientific self-checks; run with `python3 tests/run_checks.py` |
 
+## Gallery
+
+Everything below is regenerated deterministically from the committed code and data (seed 2027) by [docs/make_gallery.py](docs/make_gallery.py) — run `python3 docs/make_gallery.py` to reproduce all of it.
+
+<p align="center">
+<b>The KINETIX comparison — A 3D bulk · B passive 2D membrane · C directed helical transport,<br>
+synchronized frame by frame in matched reference areas</b>
+</p>
+<p align="center">
+<img src="docs/kinetix_abc_group.gif" alt="Synchronized animation of the three transport settings, each with twelve fixed enzymes in a matched reference area" width="880">
+</p>
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="brownian/README.md"><b>Brownian motion, validated against theory</b></a><br>
+      <img src="docs/brownian_bulk_vs_membrane.gif" alt="Ten-thousand-trajectory Brownian ensembles for 3D bulk, 2D membrane, and hopping, beside MSD curves that match the 2dDt expectation" width="100%"><br>
+      <sub>10,000 trajectories per ensemble; markers are simulated MSD, lines are the analytic 2dDt expectation.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="kinetix-kinetics/README.md"><b>Digitized turnover and conditional scenarios</b></a><br>
+      <img src="docs/kinetix_turnover_overview.png" alt="Turnover curves digitized from Bai et al. Figure 2 with two conditional C scenarios" width="100%"><br>
+      <sub>A and B are digitized from Bai et al. (2025) Fig. 2; the C curves are illustrative scenarios.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <a href="kinetix-animation/README.md"><b>Single-enzyme slide figure</b></a><br>
+      <img src="docs/kinetix_motion_panels.png" alt="Three-panel still with the bulk box, membrane patch, and helical-track cell, plus substrate-density and TIRF readout traces" width="100%"><br>
+      <sub>Still at model time 5.8 s with the live substrate-density and TIRF readout traces.</sub>
+    </td>
+    <td valign="top">
+      <a href="brownian/README.md"><b>First contact on the membrane</b></a><br>
+      <img src="docs/fj_first_contact.png" alt="Cumulative first-contact fractions for pure 2D diffusion versus track-guided transport" width="100%"><br>
+      <sub>First-contact CDFs, 20,000 trajectories per condition.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center" valign="top">
+      <a href="brownian/README.md"><b>Transport geometry on one <i>Flavobacterium johnsoniae</i> cell</b></a><br>
+      <img src="docs/fj_transport.gif" alt="Animated schematic of one Flavobacterium johnsoniae cell comparing 3D bulk, 2D membrane, and track-guided transport" width="840"><br>
+      <sub>3D bulk, 2D membrane, and track-guided transport in one cell schematic; contact fractions from 20,000 trials per group.</sub>
+    </td>
+  </tr>
+</table>
+
 ## Scope, provenance, and limitations
 
 - The animations and the C curves are **mechanism illustrations in model units** (arbitrary length and time units). They are not fits to experimental data.
